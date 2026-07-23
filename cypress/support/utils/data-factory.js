@@ -1,10 +1,5 @@
 const { faker } = require('@faker-js/faker');
 
-/**
- * Builds a random, non-colliding user payload for the ServeRest API.
- * A run-unique suffix guarantees the email never clashes with data
- * left behind by a previous (possibly interrupted) test run.
- */
 function buildUser(overrides = {}) {
   const uniqueSuffix = `${Date.now()}.${faker.string.alphanumeric(6).toLowerCase()}`;
 

@@ -7,25 +7,21 @@ describe('User Registration', () => {
   });
 
   it('registers a new user with valid, unique data', () => {
-    // Arrange
     const user = buildUser();
 
-    // Act
     registerPage.register(user);
 
-    // Assert
     registerPage.getSuccessAlert().should('contain.text', 'Cadastro realizado com sucesso');
   });
 
   it('rejects registration when the email is already in use', () => {
-    // Arrange
     const user = buildUser();
-    cy.apiCreateUser(user);
+    registerPage.register(user);
+    registerPage.getSuccessAlert().should('contain.text', 'Cadastro realizado com sucesso');
 
-    // Act
+    registerPage.visit();
     registerPage.register(user);
 
-    // Assert
     registerPage.getErrorAlert().should('contain.text', 'Este email já está sendo usado');
   });
 });
