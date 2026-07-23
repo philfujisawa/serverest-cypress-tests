@@ -6,6 +6,7 @@
   "scripts": {
     "test": "npm run test:e2e && npm run test:api",
     "test:e2e": "cypress run --spec \"cypress/e2e/frontend/**/*.cy.js\"",
+    "test:e2e:headed": "cypress run --headed --browser chrome --spec \"cypress/e2e/frontend/**/*.cy.js\"",
     "test:api": "cypress run --spec \"cypress/e2e/api/**/*.cy.js\"",
     "cypress:open": "cypress open",
     "lint": "eslint ."
