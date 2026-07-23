@@ -1,155 +1,135 @@
 # ServeRest Cypress Test Suite
 
-Automated end-to-end (UI) and API test suite for the [ServeRest](https://serverest.dev) demo
-application, built with [Cypress](https://www.cypress.io/) and JavaScript.
+Suíte de testes automatizados de UI (E2E) e API para a aplicação de demonstração
+[ServeRest](https://serverest.dev), construída com [Cypress](https://www.cypress.io/) e
+JavaScript.
 
 | | |
 | --- | --- |
-| **Frontend under test** | https://front.serverest.dev/ |
-| **API under test** | https://serverest.dev/ ([Swagger docs](https://serverest.dev/)) |
+| **Frontend testado** | https://front.serverest.dev/ |
+| **API testada** | https://serverest.dev/ ([Swagger](https://serverest.dev/)) |
 | **Framework** | Cypress 15 |
-| **Language** | JavaScript (Node.js) |
-| **Design patterns** | Page Object Model, Arrange-Act-Assert |
+| **Linguagem** | JavaScript (Node.js) |
+| **Padrões de projeto** | Page Object Model, Arrange-Act-Assert |
 
-## Table of contents
+## Sumário
 
-- [Test scenarios](#test-scenarios)
-- [Project structure](#project-structure)
-- [Design decisions & known environment constraints](#design-decisions--known-environment-constraints)
-- [Requirements](#requirements)
-- [Setup](#setup)
-- [Running the tests](#running-the-tests)
-- [Linting](#linting)
+- [Cenários de teste](#cenários-de-teste)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Decisões de design](#decisões-de-design)
+- [Requisitos](#requisitos)
+- [Instalação](#instalação)
+- [Executando os testes](#executando-os-testes)
+- [Lint](#lint)
 - [CI](#ci)
 
-## Test scenarios
+## Cenários de teste
 
-Every scenario below follows the **Arrange-Act-Assert** structure and covers one positive and
-one negative case per feature, as required by the assignment.
+Cada cenário segue a estrutura **Arrange-Act-Assert** e cobre um caso positivo e um negativo
+por funcionalidade.
 
 ### Frontend (E2E) — `cypress/e2e/frontend`
 
-| Spec file | Scenario | Type | Key assertion |
+| Spec | Cenário | Tipo | Assertiva principal |
 | --- | --- | --- | --- |
-| `user-registration.cy.js` | Register a new user with valid, unique data | Positive | Success alert reads *"Cadastro realizado com sucesso"* |
-| `user-registration.cy.js` | Register with an email that is already in use | Negative | Error alert reads *"Este email já está sendo usado"* |
-| `login.cy.js` | Log the seed administrator into the dashboard | Positive | Redirects to `/admin/home` and shows the logout button |
-| `login.cy.js` | Log in with invalid credentials | Negative | Error alert reads *"Email e/ou senha inválidos"*, stays on `/login` |
-| `product-search.cy.js` | Search for a product that exists in the catalog | Positive | Matching product card is rendered |
-| `product-search.cy.js` | Search for a term that matches no product | Negative | Empty-state message *"Nenhum produto foi encontrado"* is shown |
+| `user-registration.cy.js` | Cadastrar usuário com dados válidos e únicos | Positivo | Alerta de sucesso: *"Cadastro realizado com sucesso"* |
+| `user-registration.cy.js` | Cadastrar com email já utilizado | Negativo | Alerta de erro: *"Este email já está sendo usado"* |
+| `login.cy.js` | Login do administrador seed | Positivo | Redireciona para `/admin/home` e exibe o botão de logout |
+| `login.cy.js` | Login com credenciais inválidas | Negativo | Alerta de erro: *"Email e/ou senha inválidos"*, permanece em `/login` |
+| `product-search.cy.js` | Buscar produto existente no catálogo | Positivo | Card do produto correspondente é exibido |
+| `product-search.cy.js` | Buscar termo sem correspondência | Negativo | Mensagem *"Nenhum produto foi encontrado"* é exibida |
 
 ### API — `cypress/e2e/api`
 
-| Spec file | Endpoint | Scenario | Type | Expected result |
+| Spec | Endpoint | Cenário | Tipo | Resultado esperado |
 | --- | --- | --- | --- | --- |
-| `users.cy.js` | `POST /usuarios` | Create a user with valid, unique data | Positive | `201` + success message + generated `_id` |
-| `users.cy.js` | `POST /usuarios` | Create a user with a duplicate email | Negative | `400` + *"Este email já está sendo usado"* |
-| `login.cy.js` | `POST /login` | Authenticate with valid credentials | Positive | `200` + bearer `authorization` token |
-| `login.cy.js` | `POST /login` | Authenticate with an incorrect password | Negative | `401` + *"Email e/ou senha inválidos"* |
-| `products.cy.js` | `POST /produtos` | Create a product as an authenticated administrator | Positive | `201` + success message + generated `_id` |
-| `products.cy.js` | `POST /produtos` | Create a product with no authorization token | Negative | `401` + *"Token de acesso ausente, inválido, expirado ou usuário do token não existe mais"* |
+| `users.cy.js` | `POST /usuarios` | Criar usuário com dados válidos e únicos | Positivo | `201` + mensagem de sucesso + `_id` |
+| `users.cy.js` | `POST /usuarios` | Criar usuário com email duplicado | Negativo | `400` + *"Este email já está sendo usado"* |
+| `login.cy.js` | `POST /login` | Autenticar com credenciais válidas | Positivo | `200` + token `authorization` |
+| `login.cy.js` | `POST /login` | Autenticar com senha incorreta | Negativo | `401` + *"Email e/ou senha inválidos"* |
+| `products.cy.js` | `POST /produtos` | Criar produto autenticado como administrador | Positivo | `201` + mensagem de sucesso + `_id` |
+| `products.cy.js` | `POST /produtos` | Criar produto sem token de autorização | Negativo | `401` + *"Token de acesso ausente, inválido, expirado ou usuário do token não existe mais"* |
 
-## Project structure
+## Estrutura do projeto
 
 ```text
 serverest-cypress-tests/
 ├── .github/workflows/
-│   └── cypress.yml            CI: runs the frontend and API suites on push/PR
+│   └── cypress.yml            CI: roda as suítes frontend e api a cada push/PR
 ├── cypress/
 │   ├── e2e/
-│   │   ├── api/                API scenarios (cy.request only, no browser needed)
+│   │   ├── api/                Cenários de API (apenas cy.request, sem browser)
 │   │   │   ├── users.cy.js
 │   │   │   ├── login.cy.js
 │   │   │   └── products.cy.js
-│   │   └── frontend/            UI scenarios, driven through Page Objects
+│   │   └── frontend/            Cenários de UI, via Page Objects
 │   │       ├── user-registration.cy.js
 │   │       ├── login.cy.js
 │   │       └── product-search.cy.js
 │   └── support/
-│       ├── commands.js          Reusable API commands + the seed-admin auth helper
-│       ├── e2e.js                Support file entry point
-│       ├── pages/                One Page Object class per screen under test
+│       ├── commands.js          Comandos de API reutilizáveis + helper de autenticação
+│       ├── e2e.js                Ponto de entrada do support file
+│       ├── pages/                Uma classe Page Object por tela testada
 │       │   ├── login.page.js
 │       │   ├── register.page.js
 │       │   └── home.page.js
 │       └── utils/
-│           └── data-factory.js  Faker-based builders for users and products
+│           └── data-factory.js  Geração de usuários e produtos com Faker
 ├── cypress.config.js
 ├── eslint.config.js
 ├── .prettierrc.json
 └── package.json
 ```
 
-- **Page Object Model** — every screen under test exposes its locators and actions as methods on
-  a single class (e.g. `loginPage.login(email, password)`), so a spec reads like a user story and
-  a markup change only requires touching one file.
-- **No hardcoded test data** — users and products are generated at runtime with
-  [`@faker-js/faker`](cypress/support/utils/data-factory.js), each with a unique, timestamp-based
-  email, so re-running the suite never collides with data from a previous run.
+- **Page Object Model** — cada tela expõe seletores e ações como métodos de uma classe
+  (ex.: `loginPage.login(email, password)`), então um spec se lê como uma história de usuário
+  e uma mudança de layout só exige alterar um arquivo.
+- **Sem dados hardcoded** — usuários e produtos são gerados dinamicamente com
+  [`@faker-js/faker`](cypress/support/utils/data-factory.js), cada um com email único baseado
+  em timestamp, evitando colisão entre execuções.
 
-## Design decisions & known environment constraints
+## Decisões de design
 
-ServeRest is a public, shared demo API, which introduces a couple of quirks the suite is
-designed around:
+O ServeRest é uma API pública e compartilhada, o que exige alguns cuidados:
 
-- **Fresh users can't reliably log in right after being created.** The API runs multiple
-  stateless instances without shared state, so a user created a second ago can fail to
-  authenticate depending on which instance answers the next request. UI scenarios that merely
-  need an authenticated session (e.g. product search) don't chain "register → log in" through the
-  UI; they authenticate through the API with a stable seed account and inject the resulting
-  session into `localStorage`, exactly as the app does after a real login
-  (`loginBySeedAdmin` in `cypress/support/commands.js`). This keeps each spec focused on the
-  feature it actually tests instead of also depending on the login flow's reliability.
-- **Cross-channel setup can hit a different instance than the action under test.** For the same
-  reason, the "duplicate email" registration test does not arrange its precondition via
-  `cy.request` and then act via the UI — it registers the same user twice through the UI itself,
-  so both requests go through the same channel.
-- **The seed account is a public fixture, not a secret.** `fulano@qa.com` / `teste` is the
-  account ServeRest itself documents and seeds on every instance. It's used only to arrange an
-  authenticated session and is overridable via the `CYPRESS_SEED_ADMIN_EMAIL` /
-  `CYPRESS_SEED_ADMIN_PASSWORD` environment variables.
-- **Transient `503` responses.** Under load, the public API occasionally answers a request with
-  `503`. The API commands in `cypress/support/commands.js` retry that specific status a couple of
-  times with a short delay before giving up, so a momentary hiccup doesn't fail a test whose
-  actual behavior under test is unrelated to server load.
-- **Generous timeouts and retries.** `defaultCommandTimeout` is raised to 15s because the public
-  environment can take longer than Cypress' 4s default to respond, and `retries.runMode` is set
-  to `2` to absorb any remaining flakiness of a public, rate-limited demo environment in CI
-  (retries are disabled in interactive `open` mode, where a failure should be investigated
-  immediately).
+- **Usuário recém-criado pode falhar ao logar.** A API roda em múltiplas instâncias sem estado
+  compartilhado. Por isso, cenários de UI que só precisam de uma sessão autenticada (ex.: busca
+  de produto) não usam "cadastrar → logar" via UI — autenticam pela API com uma conta seed
+  estável e injetam a sessão no `localStorage` (`loginBySeedAdmin` em `commands.js`).
+- **Setup e ação devem usar o mesmo canal.** Pelo mesmo motivo, o teste de "email duplicado" não
+  arranja a precondição via `cy.request` e age via UI — ele cadastra o mesmo usuário duas vezes
+  pela própria UI, evitando que as duas chamadas caiam em instâncias diferentes.
+- **A conta seed é pública, não um segredo.** `fulano@qa.com` / `teste` é a conta que o próprio
+  ServeRest documenta e semeia em todas as instâncias. É usada só para autenticação e pode ser
+  sobrescrita via `CYPRESS_SEED_ADMIN_EMAIL` / `CYPRESS_SEED_ADMIN_PASSWORD`.
+- **Retry em `503`.** Sob carga, a API pública às vezes responde `503`. Os comandos em
+  `commands.js` tentam de novo algumas vezes antes de desistir.
+- **Timeouts e retries maiores.** `defaultCommandTimeout` em 15s e `retries.runMode: 2` para
+  absorver a latência e instabilidade normais de um ambiente público compartilhado.
 
-## Requirements
+## Requisitos
 
 - Node.js 18+
 - npm
-- Google Chrome (only needed to run the suite in headed mode; headless runs use Cypress' bundled
-  Electron browser)
+- Google Chrome (só para rodar em modo headed; o modo headless usa o Electron do Cypress)
 
-## Setup
+## Instalação
 
 ```bash
 npm install
 ```
 
-## Running the tests
+## Executando os testes
 
-| Command | Runs | Browser |
+| Comando | Executa | Navegador |
 | --- | --- | --- |
-| `npm test` | The full suite (frontend + API) | Headless (Electron) |
-| `npm run test:e2e` | Only the 3 frontend E2E scenarios | Headless (Electron) |
-| `npm run test:e2e:headed` | Only the 3 frontend E2E scenarios, with the browser window visible | Headed (Chrome) |
-| `npm run test:api` | Only the 3 API scenarios | N/A (no browser) |
-| `npm run cypress:open` | Opens the interactive Cypress Test Runner | Your choice |
+| `npm test` | Suíte completa (frontend + API) | Headless (Electron) |
+| `npm run test:e2e` | Só os 3 cenários de frontend | Headless (Electron) |
+| `npm run test:e2e:headed` | Só os 3 cenários de frontend, com o navegador visível | Headed (Chrome) |
+| `npm run test:api` | Só os 3 cenários de API | N/A (sem navegador) |
+| `npm run cypress:open` | Abre o Test Runner interativo do Cypress | À sua escolha |
 
-```bash
-npm test
-npm run test:e2e
-npm run test:e2e:headed
-npm run test:api
-npm run cypress:open
-```
-
-## Linting
+## Lint
 
 ```bash
 npm run lint
@@ -157,6 +137,6 @@ npm run lint
 
 ## CI
 
-[`.github/workflows/cypress.yml`](.github/workflows/cypress.yml) runs the frontend and API suites
-in parallel on every push and pull request against `main`, uploading screenshots as artifacts on
-failure.
+[`.github/workflows/cypress.yml`](.github/workflows/cypress.yml) roda as suítes frontend e API
+em paralelo a cada push e pull request na `main`, subindo screenshots como artifact em caso de
+falha.
