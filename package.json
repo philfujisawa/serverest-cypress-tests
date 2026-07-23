@@ -1,0 +1,31 @@
+{
+  "name": "serverest-cypress-tests",
+  "version": "1.0.0",
+  "description": "Cypress E2E and API test suite for the ServeRest demo application",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run test:e2e && npm run test:api",
+    "test:e2e": "cypress run --spec \"cypress/e2e/frontend/**/*.cy.js\"",
+    "test:api": "cypress run --spec \"cypress/e2e/api/**/*.cy.js\"",
+    "cypress:open": "cypress open",
+    "lint": "eslint ."
+  },
+  "keywords": [
+    "cypress",
+    "e2e",
+    "api-testing",
+    "serverest"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@faker-js/faker": "^10.5.0",
+    "cypress": "^15.19.0",
+    "eslint": "^10.7.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.7.0",
+    "prettier": "^3.9.6"
+  }
+}
